@@ -7,236 +7,317 @@
 <title>SpotifyLite Sync</title>
 
 <style>
-* {
-  box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#101010;
+ color:white;
+ font-family:Arial,sans-serif;
 }
-
-body {
-  margin: 0;
-  background: #101010;
-  color: white;
-  font-family: Arial, sans-serif;
+header{
+ background:#1db954;
+ color:black;
+ text-align:center;
+ padding:20px;
 }
-
-header {
-  background: #1db954;
-  padding: 20px;
-  text-align: center;
-  color: black;
+main{
+ max-width:700px;
+ margin:auto;
+ padding:16px;
 }
-
-.container {
-  padding: 20px;
-  max-width: 700px;
-  margin: auto;
+h2{color:#1db954}
+input,button{
+ padding:12px;
+ border:0;
+ border-radius:8px;
+ margin:5px 0;
 }
-
-h2 {
-  color: #1db954;
+input{width:100%}
+button{
+ background:#1db954;
+ color:black;
+ font-weight:bold;
+ cursor:pointer;
 }
-
-input, button {
-  padding: 12px;
-  border: none;
-  border-radius: 8px;
-  margin: 5px 0;
+button:disabled{
+ opacity:.5;
+ cursor:not-allowed;
 }
-
-input {
-  width: 100%;
+.song,.panel,.player{
+ background:#252525;
+ padding:15px;
+ margin:12px 0;
+ border-radius:12px;
 }
-
-button {
-  background: #1db954;
-  color: black;
-  font-weight: bold;
-  cursor: pointer;
+.song button{margin-right:5px}
+.player{text-align:center}
+#videoArea iframe{
+ width:100%;
+ aspect-ratio:16/9;
+ border:0;
+ border-radius:10px;
 }
-
-.song {
-  background: #222;
-  padding: 14px;
-  border-radius: 10px;
-  margin: 10px 0;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+#room{
+ font-size:26px;
+ color:#1db954;
+ font-weight:bold;
 }
-
-.song button {
-  flex-shrink: 0;
-}
-
-.player {
-  background: #222;
-  padding: 20px;
-  border-radius: 15px;
-  margin-top: 25px;
-  text-align: center;
-}
-
-audio {
-  width: 100%;
-  margin-top: 15px;
-}
-
-#message {
-  color: #1db954;
-}
+small{color:#aaa}
 </style>
 </head>
 
 <body>
 
 <header>
-  <h1>🎵 SpotifyLite Sync</h1>
-  <p>Your Music, Your World</p>
+<h1>🎵 SpotifyLite Sync</h1>
+<p>Your Music, Your World</p>
 </header>
 
-<div class="container">
+<main>
 
-  <h2>🔍 Search Songs</h2>
-  <input
-    type="text"
-    id="search"
-    placeholder="Search your songs..."
-    oninput="showSongs()"
-  >
+<h2>🔍 Search Songs</h2>
+<input
+ id="search"
+ placeholder="Search your favourite songs..."
+ oninput="render()"
+>
 
-  <h2>🎶 Kannada Songs</h2>
-  <div id="kannada"></div>
+<h2>🎶 Kannada Songs</h2>
+<div id="kannada"></div>
 
-  <h2>🎶 Hindi Songs</h2>
-  <div id="hindi"></div>
+<h2>🎶 Hindi Songs</h2>
+<div id="hindi"></div>
 
-  <h2>➕ Add Your Own Song</h2>
+<h2>➕ Add Your Song</h2>
+<input id="newName" placeholder="Enter song name">
+<input id="newFile" type="file" accept="audio/*">
+<button onclick="addSong()">Add Song</button>
 
-  <input id="songName" placeholder="Enter song name">
+<p id="message"></p>
 
-  <input
-    id="songFile"
-    type="file"
-    accept="audio/*"
-  >
+<div class="player">
+<h2>🎧 Now Playing</h2>
+<h3 id="now">Select a song</h3>
 
-  <button onclick="addSong()">Add Song</button>
-
-  <p id="message"></p>
-
-  <div class="player">
-    <h2>🎧 Now Playing</h2>
-    <h3 id="nowPlaying">Select a song</h3>
-    <audio id="audio" controls preload="none"></audio>
-  </div>
-
+<div id="videoArea">
+<p>Select a connected song to play.</p>
 </div>
+
+<button onclick="previous()">⏮ Previous</button>
+<button onclick="next()">Next ⏭</button>
+</div>
+
+<h2>🏠 Host Room</h2>
+<div class="panel">
+<button onclick="host()">Create Room</button>
+<p>Your room code:</p>
+<div id="room">------</div>
+</div>
+
+<h2>🚪 Join Room</h2>
+<div class="panel">
+<input id="joinCode" placeholder="Enter room code">
+<button onclick="join()">Join Room</button>
+<p id="roomMessage"></p>
+</div>
+
+</main>
 
 <script>
 
-const songs = [
-  {
-    name: "Sample Kannada Song",
-    language: "Kannada",
-    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
-  },
-  {
-    name: "Sample Hindi Song",
-    language: "Hindi",
-    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
-  }
+const songs=[
+{name:"Karabuu",lang:"kn"},
+{name:"Bombe Helutaithe",lang:"kn",id:"fpGvB7AT1vA"},
+{name:"Varaha Roopam",lang:"kn"},
+{name:"Singara Siriye",lang:"kn",id:"3XShkcOze3s"},
+{name:"Dwapara",lang:"kn"},
+{name:"Bangle Bangari",lang:"kn"},
+{name:"Salaam Rocky Bhai",lang:"kn",id:"42vgx97trM4"},
+{name:"Tagaru Banthu Tagaru",lang:"kn"},
+{name:"Mungaru Maleye",lang:"kn"},
+{name:"Anisuthide",lang:"kn",id:"nlsLKA6hlVQ"},
+{name:"Belageddu",lang:"kn"},
+{name:"Ondu Munjane",lang:"kn"},
+{name:"Neene Modalu",lang:"kn"},
+{name:"Marali Manasaagide",lang:"kn"},
+{name:"Sapta Sagaradaache Ello",lang:"kn"},
+{name:"Kesariya",lang:"hi"},
+{name:"Tum Hi Ho",lang:"hi"},
+{name:"Channa Mereya",lang:"hi"},
+{name:"Apna Bana Le",lang:"hi"},
+{name:"Tera Ban Jaunga",lang:"hi"}
 ];
 
-let currentObjectURL = null;
+let current=-1;
+let localAudio=null;
 
-function showSongs() {
-  const search = document
-    .getElementById("search")
-    .value.toLowerCase();
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const kn=document.getElementById("kannada");
+ const hi=document.getElementById("hindi");
 
-  const kannada = document.getElementById("kannada");
-  const hindi = document.getElementById("hindi");
+ kn.innerHTML="";
+ hi.innerHTML="";
 
-  kannada.innerHTML = "";
-  hindi.innerHTML = "";
+ songs.forEach((s,i)=>{
+  if(!s.name.toLowerCase().includes(q))return;
 
-  songs.forEach((song, index) => {
+  const div=document.createElement("div");
+  div.className="song";
 
-    if (!song.name.toLowerCase().includes(search)) {
-      return;
-    }
+  const title=document.createElement("b");
+  title.textContent="🎵 "+s.name;
 
-    const div = document.createElement("div");
-    div.className = "song";
+  const btn=document.createElement("button");
+  btn.textContent="▶ Play";
+  btn.onclick=()=>play(i);
 
-    const name = document.createElement("span");
-    name.textContent = "🎵 " + song.name;
+  const upload=document.createElement("button");
+  upload.textContent="Add Audio";
 
-    const button = document.createElement("button");
-    button.textContent = "▶ Play";
-    button.onclick = () => playSong(index);
+  const file=document.createElement("input");
+  file.type="file";
+  file.accept="audio/*";
+  file.hidden=true;
 
-    div.appendChild(name);
-    div.appendChild(button);
+  upload.onclick=()=>file.click();
 
-    if (song.language === "Kannada") {
-      kannada.appendChild(div);
-    } else {
-      hindi.appendChild(div);
-    }
+  file.onchange=()=>{
+   if(!file.files[0])return;
 
-  });
+   if(s.url)URL.revokeObjectURL(s.url);
+
+   s.url=URL.createObjectURL(file.files[0]);
+   document.getElementById("message").textContent=
+    s.name+" audio added!";
+  };
+
+  div.append(title,document.createElement("br"),
+             btn,upload,file);
+
+  (s.lang==="kn"?kn:hi).appendChild(div);
+ });
 }
 
-function playSong(index) {
+function play(i){
+ current=i;
+ const s=songs[i];
 
-  const song = songs[index];
-  const audio = document.getElementById("audio");
+ if(s.url){
+  playLocal(s);
+  return;
+ }
 
-  audio.src = song.url;
-  document.getElementById("nowPlaying").textContent = song.name;
+ if(!s.id){
+  alert("This song needs an authorised playable audio source.");
+  return;
+ }
 
-  audio.play().catch(() => {
-    document.getElementById("message").textContent =
-      "Unable to play this audio. Check your internet or audio file.";
-  });
+ document.getElementById("now").textContent=s.name;
 
+ if(localAudio){
+  localAudio.pause();
+  localAudio=null;
+ }
+
+ const frame=document.createElement("iframe");
+
+ frame.src=
+ "https://www.youtube.com/embed/"+s.id+"?autoplay=1&rel=0";
+
+ frame.title=s.name;
+ frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
+ frame.allowFullscreen=true;
+
+ const area=document.getElementById("videoArea");
+ area.innerHTML="";
+ area.appendChild(frame);
 }
 
-function addSong() {
+function playLocal(s){
+ document.getElementById("now").textContent=s.name;
 
-  const name = document.getElementById("songName").value.trim();
-  const file = document.getElementById("songFile").files[0];
+ document.getElementById("videoArea").innerHTML="";
 
-  if (!name || !file) {
-    document.getElementById("message").textContent =
-      "Enter a song name and select an audio file.";
-    return;
+ if(localAudio){
+  localAudio.pause();
+ }
+
+ localAudio=new Audio(s.url);
+ localAudio.controls=true;
+ localAudio.style.width="100%";
+
+ document.getElementById("videoArea").appendChild(localAudio);
+
+ localAudio.play().catch(()=>{
+  alert("Could not play this audio.");
+ });
+}
+
+function next(){
+ if(current<0)return;
+
+ for(let n=1;n<=songs.length;n++){
+  let i=(current+n)%songs.length;
+  if(songs[i].url||songs[i].id){
+   play(i);
+   return;
   }
-
-  if (currentObjectURL) {
-    URL.revokeObjectURL(currentObjectURL);
-  }
-
-  const url = URL.createObjectURL(file);
-  currentObjectURL = url;
-
-  songs.push({
-    name: name,
-    language: "Kannada",
-    url: url
-  });
-
-  document.getElementById("songName").value = "";
-  document.getElementById("songFile").value = "";
-
-  document.getElementById("message").textContent =
-    "Song added successfully!";
-
-  showSongs();
+ }
+ alert("No connected songs available.");
 }
 
-showSongs();
+function previous(){
+ if(current<0)return;
+
+ for(let n=1;n<=songs.length;n++){
+  let i=(current-n+songs.length)%songs.length;
+  if(songs[i].url||songs[i].id){
+   play(i);
+   return;
+  }
+ }
+}
+
+function addSong(){
+ const name=document.getElementById("newName").value.trim();
+ const file=document.getElementById("newFile").files[0];
+
+ if(!name||!file){
+  alert("Enter song name and select an audio file.");
+  return;
+ }
+
+ songs.push({
+  name:name,
+  lang:"kn",
+  url:URL.createObjectURL(file)
+ });
+
+ document.getElementById("newName").value="";
+ document.getElementById("newFile").value="";
+
+ document.getElementById("message").textContent="Song added!";
+ render();
+}
+
+function host(){
+ const code=Math.random().toString(36).substring(2,8).toUpperCase();
+
+ document.getElementById("room").textContent=code;
+
+ document.getElementById("roomMessage").textContent=
+ "Demo room created. Server connection is needed for friends to join.";
+}
+
+function join(){
+ const code=document.getElementById("joinCode").value.trim();
+
+ document.getElementById("roomMessage").textContent=
+ code?"Room code entered: "+code+". Real-time joining is not configured.":"Enter a room code.";
+}
+
+render();
 
 </script>
 
