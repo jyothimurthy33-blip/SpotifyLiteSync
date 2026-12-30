@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SpotifyLite Sync</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101010;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #1db954;
+  padding: 20px;
+  text-align: center;
+  color: black;
+}
+
+.container {
+  padding: 20px;
+  max-width: 700px;
+  margin: auto;
+}
+
+h2 {
+  color: #1db954;
+}
+
+input, button {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  margin: 5px 0;
+}
+
+input {
+  width: 100%;
+}
+
+button {
+  background: #1db954;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.song {
+  background: #222;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 10px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.song button {
+  flex-shrink: 0;
+}
+
+.player {
+  background: #222;
+  padding: 20px;
+  border-radius: 15px;
+  margin-top: 25px;
+  text-align: center;
+}
+
+audio {
+  width: 100%;
+  margin-top: 15px;
+}
+
+#message {
+  color: #1db954;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🎵 SpotifyLite Sync</h1>
+  <p>Your Music, Your World</p>
+</header>
+
+<div class="container">
+
+  <h2>🔍 Search Songs</h2>
+  <input
+    type="text"
+    id="search"
+    placeholder="Search your songs..."
+    oninput="showSongs()"
+  >
+
+  <h2>🎶 Kannada Songs</h2>
+  <div id="kannada"></div>
+
+  <h2>🎶 Hindi Songs</h2>
+  <div id="hindi"></div>
+
+  <h2>➕ Add Your Own Song</h2>
+
+  <input id="songName" placeholder="Enter song name">
+
+  <input
+    id="songFile"
+    type="file"
+    accept="audio/*"
+  >
+
+  <button onclick="addSong()">Add Song</button>
+
+  <p id="message"></p>
+
+  <div class="player">
+    <h2>🎧 Now Playing</h2>
+    <h3 id="nowPlaying">Select a song</h3>
+    <audio id="audio" controls preload="none"></audio>
+  </div>
+
+</div>
+
+<script>
+
+const songs = [
+  {
+    name: "Sample Kannada Song",
+    language: "Kannada",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+  },
+  {
+    name: "Sample Hindi Song",
+    language: "Hindi",
+    url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3"
+  }
+];
+
+let currentObjectURL = null;
+
+function showSongs() {
+  const search = document
+    .getElementById("search")
+    .value.toLowerCase();
+
+  const kannada = document.getElementById("kannada");
+  const hindi = document.getElementById("hindi");
+
+  kannada.innerHTML = "";
+  hindi.innerHTML = "";
+
+  songs.forEach((song, index) => {
+
+    if (!song.name.toLowerCase().includes(search)) {
+      return;
+    }
+
+    const div = document.createElement("div");
+    div.className = "song";
+
+    const name = document.createElement("span");
+    name.textContent = "🎵 " + song.name;
+
+    const button = document.createElement("button");
+    button.textContent = "▶ Play";
+    button.onclick = () => playSong(index);
+
+    div.appendChild(name);
+    div.appendChild(button);
+
+    if (song.language === "Kannada") {
+      kannada.appendChild(div);
+    } else {
+      hindi.appendChild(div);
+    }
+
+  });
+}
+
+function playSong(index) {
+
+  const song = songs[index];
+  const audio = document.getElementById("audio");
+
+  audio.src = song.url;
+  document.getElementById("nowPlaying").textContent = song.name;
+
+  audio.play().catch(() => {
+    document.getElementById("message").textContent =
+      "Unable to play this audio. Check your internet or audio file.";
+  });
+
+}
+
+function addSong() {
+
+  const name = document.getElementById("songName").value.trim();
+  const file = document.getElementById("songFile").files[0];
+
+  if (!name || !file) {
+    document.getElementById("message").textContent =
+      "Enter a song name and select an audio file.";
+    return;
+  }
+
+  if (currentObjectURL) {
+    URL.revokeObjectURL(currentObjectURL);
+  }
+
+  const url = URL.createObjectURL(file);
+  currentObjectURL = url;
+
+  songs.push({
+    name: name,
+    language: "Kannada",
+    url: url
+  });
+
+  document.getElementById("songName").value = "";
+  document.getElementById("songFile").value = "";
+
+  document.getElementById("message").textContent =
+    "Song added successfully!";
+
+  showSongs();
+}
+
+showSongs();
+
+</script>
+
+</body>
+</html>
